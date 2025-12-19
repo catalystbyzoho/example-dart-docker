@@ -1,0 +1,13 @@
+name: dart_web_app
+description: A Dart web application with REST endpoints
+version: 1.0.0
+environment:
+  sdk: ^3.0.0
+
+dependencies:
+  shelf: ^1.4.0
+  shelf_router: ^1.1.0
+  shelf_static: ^1.1.0
+
+dev_dependencies:
+  lints: ^2.0.0

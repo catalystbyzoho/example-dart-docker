@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dart REST API Demo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .endpoints-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .endpoint-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease-out;
+            animation-fill-mode: both;
+        }
+
+        .endpoint-card:nth-child(1) { animation-delay: 0.1s; }
+        .endpoint-card:nth-child(2) { animation-delay: 0.2s; }
+        .endpoint-card:nth-child(3) { animation-delay: 0.3s; }
+
+        .endpoint-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .endpoint-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .method-badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        .method-get {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .method-post {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .endpoint-path {
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .endpoint-description {
+            margin-bottom: 1.5rem;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        .input-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            resize: vertical;
+            min-height: 80px;
+            transition: all 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        textarea::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        button {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .response-section {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            min-height: 100px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .response-label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .status-success {
+            background: #38ef7d;
+            box-shadow: 0 0 10px #38ef7d;
+        }
+
+        .status-error {
+            background: #f5576c;
+            box-shadow: 0 0 10px #f5576c;
+        }
+
+        .response-content {
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            word-break: break-all;
+            opacity: 0.9;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .endpoints-grid {
+                grid-template-columns: 1fr;
+            }
+
+            body {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 Dart REST API Demo</h1>
+            <p class="subtitle">Interactive API Testing Interface</p>
+        </header>
+
+        <div class="endpoints-grid">
+            <!-- Time Endpoint -->
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method-badge method-get">GET</span>
+                    <span class="endpoint-path">/api/time</span>
+                </div>
+                <p class="endpoint-description">
+                    Returns the current server time in multiple formats including ISO 8601, Unix timestamp, and timezone information.
+                </p>
+                <button onclick="callTimeEndpoint()" id="timeBtn">
+                    Get Server Time
+                </button>
+                <div class="response-section" id="timeResponse">
+                    <div class="response-label">Response:</div>
+                    <div class="response-content">Click the button to fetch server time...</div>
+                </div>
+            </div>
+
+            <!-- Random Endpoint -->
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method-badge method-get">GET</span>
+                    <span class="endpoint-path">/api/random</span>
+                </div>
+                <p class="endpoint-description">
+                    Generates random values including an integer (0-999), a decimal number, and a boolean value.
+                </p>
+                <button onclick="callRandomEndpoint()" id="randomBtn">
+                    Generate Random Values
+                </button>
+                <div class="response-section" id="randomResponse">
+                    <div class="response-label">Response:</div>
+                    <div class="response-content">Click the button to generate random values...</div>
+                </div>
+            </div>
+
+            <!-- Echo Endpoint -->
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method-badge method-post">POST</span>
+                    <span class="endpoint-path">/api/echo</span>
+                </div>
+                <p class="endpoint-description">
+                    Echoes back your JSON payload along with metadata about the request.
+                </p>
+                <div class="input-group">
+                    <label for="echoInput">Request Body (JSON):</label>
+                    <textarea 
+                        id="echoInput" 
+                        placeholder='{"message": "Hello, Dart!"}'
+                    >{"message": "Hello, Dart!"}</textarea>
+                </div>
+                <button onclick="callEchoEndpoint()" id="echoBtn">
+                    Send Echo Request
+                </button>
+                <div class="response-section" id="echoResponse">
+                    <div class="response-label">Response:</div>
+                    <div class="response-content">Enter JSON and click the button...</div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Built with Dart & Shelf Framework | Running on Port 9000</p>
+        </footer>
+    </div>
+
+    <script>
+        async function callTimeEndpoint() {
+            const btn = document.getElementById('timeBtn');
+            const responseDiv = document.getElementById('timeResponse');
+            
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> Loading...';
+            
+            try {
+                const response = await fetch('/api/time');
+                const data = await response.json();
+                
+                responseDiv.innerHTML = `
+                    <div class="response-label">
+                        <span class="status-indicator status-success"></span>
+                        Response (${response.status}):
+                    </div>
+                    <div class="response-content">${JSON.stringify(data, null, 2)}</div>
+                `;
+            } catch (error) {
+                responseDiv.innerHTML = `
+                    <div class="response-label">
+                        <span class="status-indicator status-error"></span>
+                        Error:
+                    </div>
+                    <div class="response-content">${error.message}</div>
+                `;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Get Server Time';
+            }
+        }
+
+        async function callRandomEndpoint() {
+            const btn = document.getElementById('randomBtn');
+            const responseDiv = document.getElementById('randomResponse');
+            
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> Loading...';
+            
+            try {
+                const response = await fetch('/api/random');
+                const data = await response.json();
+                
+                responseDiv.innerHTML = `
+                    <div class="response-label">
+                        <span class="status-indicator status-success"></span>
+                        Response (${response.status}):
+                    </div>
+                    <div class="response-content">${JSON.stringify(data, null, 2)}</div>
+                `;
+            } catch (error) {
+                responseDiv.innerHTML = `
+                    <div class="response-label">
+                        <span class="status-indicator status-error"></span>
+                        Error:
+                    </div>
+                    <div class="response-content">${error.message}</div>
+                `;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Generate Random Values';
+            }
+        }
+
+        async function callEchoEndpoint() {
+            const btn = document.getElementById('echoBtn');
+            const responseDiv = document.getElementById('echoResponse');
+            const input = document.getElementById('echoInput').value;
+            
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> Loading...';
+            
+            try {
+                const response = await fetch('/api/echo', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: input
+                });
+                const data = await response.json();
+                
+                responseDiv.innerHTML = `
+                    <div class="response-label">
+                        <span class="status-indicator status-success"></span>
+                        Response (${response.status}):
+                    </div>
+                    <div class="response-content">${JSON.stringify(data, null, 2)}</div>
+                `;
+            } catch (error) {
+                responseDiv.innerHTML = `
+                    <div class="response-label">
+                        <span class="status-indicator status-error"></span>
+                        Error:
+                    </div>
+                    <div class="response-content">${error.message}</div>
+                `;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Send Echo Request';
+            }
+        }
+    </script>
+</body>
+</html>
